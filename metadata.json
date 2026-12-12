@@ -1,0 +1,6 @@
+{
+  "name": "TV Reader",
+  "description": "Ebook reader for Android TV & mobile. Read EPUB, PDF, CBZ, FB2, and TXT with remote D-pad navigation, SMB network shares, and USB storage support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

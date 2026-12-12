@@ -1,0 +1,392 @@
+{
+  "entities": {
+    "UserAccountProfile": {
+      "title": "UserAccountProfile",
+      "description": "Personal account metadata and cloud sync state summary for an authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "email": {
+          "type": "string",
+          "description": "Google account email address."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google profile."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Google profile avatar URL."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Last device model that synced this account."
+        },
+        "lastSyncTimestamp": {
+          "type": "integer",
+          "description": "Client epoch milliseconds of the last completed cloud sync."
+        },
+        "syncedBooksCount": {
+          "type": "integer",
+          "description": "Number of library books synced to the account."
+        },
+        "syncedBookmarksCount": {
+          "type": "integer",
+          "description": "Number of bookmarks synced to the account."
+        },
+        "syncedPositionsCount": {
+          "type": "integer",
+          "description": "Number of reading positions synced to the account."
+        },
+        "syncedHighlightsCount": {
+          "type": "integer",
+          "description": "Number of highlights/notes synced to the account."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account sync state was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account sync state was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "email",
+        "displayName",
+        "photoUrl",
+        "deviceName",
+        "lastSyncTimestamp",
+        "syncedBooksCount",
+        "syncedBookmarksCount",
+        "syncedPositionsCount",
+        "syncedHighlightsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudLibraryBook": {
+      "title": "CloudLibraryBook",
+      "description": "User-owned ebook library catalog entry associated with the signed-in personal account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the library owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Deterministic identifier of the library book."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the ebook."
+        },
+        "author": {
+          "type": "string",
+          "description": "Author or source label."
+        },
+        "format": {
+          "type": "string",
+          "description": "BookFormat enum name (EPUB, PDF, CBZ, TXT, etc.)."
+        },
+        "source": {
+          "type": "string",
+          "description": "BookSourceType enum name (LOCAL, SMB, USB, GUTENBERG, OPDS, URL)."
+        },
+        "sourceDetails": {
+          "type": "string",
+          "description": "Origin share name, path, or catalog source details."
+        },
+        "fileUri": {
+          "type": "string",
+          "description": "Device-local file URI or path reference."
+        },
+        "fileSize": {
+          "type": "integer",
+          "description": "File size in bytes."
+        },
+        "coverColorHex": {
+          "type": "string",
+          "description": "Hex color for book cover accent."
+        },
+        "currentPage": {
+          "type": "integer",
+          "description": "1-based current page."
+        },
+        "totalPages": {
+          "type": "integer",
+          "description": "Total page count."
+        },
+        "progress": {
+          "type": "number",
+          "description": "Normalized reading progress between 0.0 and 1.0."
+        },
+        "lastReadTimestamp": {
+          "type": "integer",
+          "description": "Client epoch milliseconds when last opened or updated."
+        },
+        "synopsis": {
+          "type": "string",
+          "description": "Optional book synopsis."
+        },
+        "series": {
+          "type": "string",
+          "description": "Optional series name."
+        },
+        "seriesIndex": {
+          "type": "integer",
+          "description": "Index within the series."
+        },
+        "genres": {
+          "type": "array",
+          "description": "Bounded list of up to 10 genre tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "title",
+        "author",
+        "format",
+        "source",
+        "sourceDetails",
+        "fileUri",
+        "fileSize",
+        "coverColorHex",
+        "currentPage",
+        "totalPages",
+        "progress",
+        "lastReadTimestamp",
+        "synopsis",
+        "series",
+        "seriesIndex",
+        "genres",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudBookmark": {
+      "title": "CloudBookmark",
+      "description": "User-owned page bookmark synchronized across devices.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the bookmark owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Deterministic identifier of the book."
+        },
+        "page": {
+          "type": "integer",
+          "description": "1-based page number of the bookmark."
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional short title or chapter label for the bookmark."
+        },
+        "previewSnippet": {
+          "type": "string",
+          "description": "Short excerpt from the bookmarked page."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional user note attached to the bookmark."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "Client epoch milliseconds when bookmark was last modified."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "page",
+        "title",
+        "previewSnippet",
+        "note",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudReadingPosition": {
+      "title": "CloudReadingPosition",
+      "description": "User-owned reading progress and last read page per book.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Deterministic identifier of the book (matches document ID)."
+        },
+        "filePath": {
+          "type": "string",
+          "description": "Original source path or title reference for matching across devices."
+        },
+        "lastPage": {
+          "type": "integer",
+          "description": "1-based last read page."
+        },
+        "totalPages": {
+          "type": "integer",
+          "description": "Total page count in the book."
+        },
+        "progressPercentage": {
+          "type": "number",
+          "description": "Completion percentage from 0.0 to 100.0."
+        },
+        "lastReadTimestamp": {
+          "type": "integer",
+          "description": "Client epoch milliseconds of the last reading session."
+        },
+        "finished": {
+          "type": "boolean",
+          "description": "Whether the book has been finished."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "filePath",
+        "lastPage",
+        "totalPages",
+        "progressPercentage",
+        "lastReadTimestamp",
+        "finished",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudHighlight": {
+      "title": "CloudHighlight",
+      "description": "User-owned text highlight and attached annotation note.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "bookId": {
+          "type": "string",
+          "description": "Deterministic identifier of the book."
+        },
+        "bookTitle": {
+          "type": "string",
+          "description": "Human-readable title of the book."
+        },
+        "page": {
+          "type": "integer",
+          "description": "1-based page number where the highlight appears."
+        },
+        "textSnippet": {
+          "type": "string",
+          "description": "Highlighted text excerpt."
+        },
+        "note": {
+          "type": "string",
+          "description": "User annotation note."
+        },
+        "color": {
+          "type": "string",
+          "enum": ["YELLOW", "GREEN", "BLUE", "PINK", "ORANGE"],
+          "description": "Highlight color identifier."
+        },
+        "chapterTitle": {
+          "type": "string",
+          "description": "Optional chapter heading where the highlight appears."
+        },
+        "timestamp": {
+          "type": "integer",
+          "description": "Client epoch milliseconds when highlight was saved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "bookId",
+        "bookTitle",
+        "page",
+        "textSnippet",
+        "note",
+        "color",
+        "chapterTitle",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccountProfile" },
+      "description": "Personal account metadata and cloud sync state summary."
+    },
+    "/users/{userId}/library_books/{bookId}": {
+      "schema": { "$ref": "#/entities/CloudLibraryBook" },
+      "description": "User-scoped library catalog and metadata synchronized across devices."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/CloudBookmark" },
+      "description": "User-scoped bookmarks for cross-device reader synchronization."
+    },
+    "/users/{userId}/reading_positions/{bookId}": {
+      "schema": { "$ref": "#/entities/CloudReadingPosition" },
+      "description": "User-scoped reading progress records keyed by bookId."
+    },
+    "/users/{userId}/highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/CloudHighlight" },
+      "description": "User-scoped text highlights and attached notes."
+    }
+  }
+}

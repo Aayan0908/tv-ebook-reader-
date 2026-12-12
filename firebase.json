@@ -1,0 +1,12 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-tvebookr-15778be5-f014-4e02-981b-ec6015e324c2",
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8085
+    }
+  }
+}

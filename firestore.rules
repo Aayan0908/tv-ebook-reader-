@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && !id.matches('.*[/\\\\].*');
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserAccountProfile(data, userId) {
+      let allowedKeys = [
+        'userId', 'email', 'displayName', 'photoUrl', 'deviceName',
+        'lastSyncTimestamp', 'syncedBooksCount', 'syncedBookmarksCount',
+        'syncedPositionsCount', 'syncedHighlightsCount',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.userId == userId
+        && isValidString(data.email, 0, 320)
+        && isValidString(data.displayName, 0, 200)
+        && isValidString(data.photoUrl, 0, 500)
+        && isValidString(data.deviceName, 0, 120)
+        && data.lastSyncTimestamp is int && data.lastSyncTimestamp >= 0
+        && data.syncedBooksCount is int && data.syncedBooksCount >= 0
+        && data.syncedBookmarksCount is int && data.syncedBookmarksCount >= 0
+        && data.syncedPositionsCount is int && data.syncedPositionsCount >= 0
+        && data.syncedHighlightsCount is int && data.syncedHighlightsCount >= 0
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLibraryBook(data, userId, bookId) {
+      let allowedKeys = [
+        'userId', 'bookId', 'title', 'author', 'format', 'source',
+        'sourceDetails', 'fileUri', 'fileSize', 'coverColorHex',
+        'currentPage', 'totalPages', 'progress', 'lastReadTimestamp',
+        'synopsis', 'series', 'seriesIndex', 'genres',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.userId == userId
+        && data.bookId == bookId
+        && isValidString(data.title, 1, 300)
+        && isValidString(data.author, 0, 200)
+        && isValidString(data.format, 1, 20)
+        && isValidString(data.source, 1, 30)
+        && isValidString(data.sourceDetails, 0, 500)
+        && isValidString(data.fileUri, 0, 600)
+        && data.fileSize is int && data.fileSize >= 0
+        && isValidString(data.coverColorHex, 0, 20)
+        && data.currentPage is int && data.currentPage >= 1 && data.currentPage <= 100000
+        && data.totalPages is int && data.totalPages >= 1 && data.totalPages <= 100000
+        && (data.progress is number)
+        && data.progress >= 0.0 && data.progress <= 1.0
+        && data.lastReadTimestamp is int && data.lastReadTimestamp >= 0
+        && isValidString(data.synopsis, 0, 2000)
+        && isValidString(data.series, 0, 200)
+        && data.seriesIndex is int && data.seriesIndex >= 0
+        && data.genres is list && data.genres.size() <= 10
+        && (data.genres.size() == 0 || data.genres[0] is string)
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidBookmark(data, userId) {
+      let allowedKeys = [
+        'userId', 'bookId', 'page', 'title', 'previewSnippet',
+        'note', 'timestamp', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.userId == userId
+        && isValidId(data.bookId)
+        && data.page is int && data.page >= 1 && data.page <= 100000
+        && isValidString(data.title, 0, 200)
+        && isValidString(data.previewSnippet, 0, 500)
+        && isValidString(data.note, 0, 1000)
+        && data.timestamp is int && data.timestamp >= 0
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReadingPosition(data, userId, bookId) {
+      let allowedKeys = [
+        'userId', 'bookId', 'filePath', 'lastPage', 'totalPages',
+        'progressPercentage', 'lastReadTimestamp', 'finished',
+        'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.userId == userId
+        && data.bookId == bookId
+        && isValidString(data.filePath, 0, 500)
+        && data.lastPage is int && data.lastPage >= 1 && data.lastPage <= 100000
+        && data.totalPages is int && data.totalPages >= 1 && data.totalPages <= 100000
+        && (data.progressPercentage is number)
+        && data.progressPercentage >= 0.0 && data.progressPercentage <= 100.0
+        && data.lastReadTimestamp is int && data.lastReadTimestamp >= 0
+        && data.finished is bool
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHighlight(data, userId) {
+      let allowedKeys = [
+        'userId', 'bookId', 'bookTitle', 'page', 'textSnippet',
+        'note', 'color', 'chapterTitle', 'timestamp',
+        'createdAt', 'updatedAt'
+      ];
+      let validColors = ['YELLOW', 'GREEN', 'BLUE', 'PINK', 'ORANGE'];
+      return data.keys().hasAll(allowedKeys)
+        && data.keys().hasOnly(allowedKeys)
+        && data.userId == userId
+        && isValidId(data.bookId)
+        && isValidString(data.bookTitle, 0, 300)
+        && data.page is int && data.page >= 1 && data.page <= 100000
+        && isValidString(data.textSnippet, 0, 1000)
+        && isValidString(data.note, 0, 2000)
+        && data.color in validColors
+        && isValidString(data.chapterTitle, 0, 200)
+        && data.timestamp is int && data.timestamp >= 0
+        && data.createdAt is timestamp && data.createdAt <= request.time
+        && data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow list: if false;
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccountProfile(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserAccountProfile(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /users/{userId}/library_books/{bookId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookId);
+      allow create: if isOwner(userId)
+        && isValidId(bookId)
+        && isValidLibraryBook(request.resource.data, userId, bookId);
+      allow update: if isOwner(userId)
+        && isValidId(bookId)
+        && isValidLibraryBook(request.resource.data, userId, bookId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(bookId);
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+      allow create: if isOwner(userId)
+        && isValidId(bookmarkId)
+        && isValidBookmark(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidId(bookmarkId)
+        && isValidBookmark(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    match /users/{userId}/reading_positions/{bookId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(bookId);
+      allow create: if isOwner(userId)
+        && isValidId(bookId)
+        && isValidReadingPosition(request.resource.data, userId, bookId);
+      allow update: if isOwner(userId)
+        && isValidId(bookId)
+        && isValidReadingPosition(request.resource.data, userId, bookId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(bookId);
+    }
+
+    match /users/{userId}/highlights/{highlightId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(highlightId);
+      allow create: if isOwner(userId)
+        && isValidId(highlightId)
+        && isValidHighlight(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && isValidId(highlightId)
+        && isValidHighlight(request.resource.data, userId)
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isOwner(userId) && isValidId(highlightId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
